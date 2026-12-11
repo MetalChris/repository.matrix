@@ -185,7 +185,7 @@ def run():
 		xbmc.log("[DEFAULT] No favorites exist - forcing All Channels mode", xbmc.LOGWARNING)
 		addon.setSettingBool("favorites_mode", False)
 		xbmcgui.Dialog().notification(
-			"DistroTV EPG",
+			"LG Channels EPG",
 			"No favorites exist. Loading All Channels.",
 			ICON,
 			3000

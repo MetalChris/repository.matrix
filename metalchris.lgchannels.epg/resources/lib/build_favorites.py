@@ -20,6 +20,9 @@ USERDATA_PATH = xbmcvfs.translatePath(ADDON.getAddonInfo('profile'))
 THUMBS_PATH = os.path.join(USERDATA_PATH, "thumbs")
 #addon_handle = int(sys.argv[1])
 SORT_ALPHA = ADDON.getSettingBool("sort_alpha")
+STARTUP_FAVORITES = ADDON.getSettingBool("startup_favorites")
+xbmc.log(f"STARTUP_FAVORITES: {STARTUP_FAVORITES}", xbmc.LOGINFO)
+FAV_FILE = os.path.join(ADDON_DATA, "favorites.json")
 
 
 def _matches_language(channel_lang, selected_lang):
@@ -92,6 +95,10 @@ def build_favorites(data, thumbs_map, desc_map, genre_map, epg_window, fav_ids=N
 		if genre_filter and genre_filter not in genres.lower():
 			#log(f"[BUILD FAVORITES]Skipping chan_id {chan_id} ('{channel_name}') due to genre filter ({genre_filter}) — channel_lang={channel_lang}", xbmc.LOGDEBUG)
 			skipped += 1
+			continue
+		
+		log(f"START_FAVORITES: {STARTUP_FAVORITES}", xbmc.LOGINFO)
+		if STARTUP_FAVORITES and str(item['channel_number']) not in FAV_FILE:
 			continue
 
 		kept += 1

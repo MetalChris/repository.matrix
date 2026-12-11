@@ -20,7 +20,7 @@
             <top>135</top>   <!-- 1080*0.125 -->
             <width>87.5%</width> <!-- 1920*0.75 -->
             <height>405</height> <!-- 1080*0.75 -->
-        <!-- <texture border="40">special://home/addons/metalchris.lgchannels.epg/resources/media/row_light.png</texture> -->
+        <!-- <texture border="40">special://home/addons/metalchris.frontend.epg/resources/media/row_light.png</texture> -->
         </control>
 
         <!-- Title -->
@@ -30,8 +30,33 @@
             <width>87.5%</width>
             <height>60</height>
             <align>center</align>
-            <label>DistroTV EPG</label>
+            <label>Frontend EPG</label>
             <font>font36</font>
+            <textcolor>FF990000</textcolor>
+        </control>
+
+        <!-- Header: Channel Name -->
+        <control type="label">
+            <left>90</left>
+            <top>50</top>
+            <width>25%</width>
+            <height>30</height>
+            <align>left</align>
+            <font>font14_title</font>
+            <label>$INFO[ListItem.Property(name)]</label>
+            <textcolor>FF990000</textcolor>
+        </control>
+
+        <!-- Clock -->
+        <control type="label" id="1001">
+            <posx>1190</posx>
+            <posy>50</posy>
+            <width>200</width>
+            <height>50</height>
+            <label>$INFO[System.Time]</label>
+            <font>font14_title</font>
+            <textcolor>FF990000</textcolor>
+            <align>right</align>
         </control>
 
         <!-- Header -->
@@ -42,43 +67,43 @@
             <top>80</top>
             <width>87.5%</width>
             <height>30</height>
-            <texture>special://home/addons/metalchris.lgchannels.epg/resources/media/header.png</texture>
+            <texture>special://home/addons/metalchris.frontend.epg/resources/media/header_midnight.png</texture>
         </control>
 
         <!-- Header: Channel logo -->
         <control type="label">
-            <left>80</left>
+            <left>50</left>
             <top>80</top>
             <width>15%</width>
             <height>30</height>
             <align>center</align>
             <font>font14</font>
             <label>Channel</label>
-            <textcolor>grey</textcolor>
+            <textcolor>FF6e0c0c</textcolor>
         </control>
 
         <!-- Header: Now column -->
         <control type="label">
-            <left>20%</left>
+            <left>15%</left>
             <top>80</top>
-            <width>35%</width>
+            <width>40%</width>
             <height>30</height>
             <align>center</align>
             <font>font14</font>
             <label>Now</label>
-            <textcolor>grey</textcolor>
+            <textcolor>FF6e0c0c</textcolor>
         </control>
 
         <!-- Header: Next column -->
         <control type="label">
-            <left>55%</left>
+            <left>52%</left>
             <top>80</top>
-            <width>35%</width>
+            <width>40%</width>
             <height>30</height>
             <align>center</align>
             <font>font14</font>
             <label>Next</label>
-            <textcolor>grey</textcolor>
+            <textcolor>FF6e0c0c</textcolor>
         </control>
 
 
@@ -93,9 +118,9 @@
             <scrollbar>
                 <orientation>vertical</orientation>
                 <scrollbar>
-                    <background>special://home/addons/metalchris.lgchannels.epg/resources/skins/Confluence/720p/dark_box.png</background>
-                    <bar>special://home/addons/metalchris.lgchannels.epg/resources/skins/Confluence/720p/light_box.png</bar>
-                    <nib>special://home/addons/metalchris.lgchannels.epg/resources/skins/Confluence/720p/light_row.png</nib>
+                    <background>special://home/addons/metalchris.frontend.epg/resources/skins/Confluence/720p/dark_box.png</background>
+                    <bar>special://home/addons/metalchris.frontend.epg/resources/skins/Confluence/720p/light_box.png</bar>
+                    <nib>special://home/addons/metalchris.frontend.epg/resources/skins/Confluence/720p/light_row.png</nib>
                 </scrollbar>
 
                 <visible>true</visible>
@@ -115,128 +140,134 @@
                     <top>0</top>
                     <width>100%</width>
                     <height>76</height>
-                    <texture>$INFO[ListItem.Art(bg)]</texture>
+                    <texture>special://home/addons/metalchris.frontend.epg/resources/media/row_midnight.png</texture>
                 </control>
 
-                <!-- Column 1: Logo -->
-                <control type="image">
-                    <left>10</left>
-                    <top>10</top>
-                    <width>15%</width>
-                    <height>70%</height>
-                    <texture>$INFO[ListItem.Art(icon)]</texture>
-                </control>
+                <!-- Column 1: Logo or Channel Name -->
+                    <control type="image">
+                        <posx>10</posx>
+                        <posy>6</posy>
+                        <width>120</width>
+                        <height>64</height>
+						<colordiffuse>AAFF0000</colordiffuse>
+                        <texture>$INFO[ListItem.Art(icon)]</texture>
+                    </control>
 
                 <!-- Column 2: Now title + description -->
                 <control type="label">
-                    <left>20%</left>
-                    <width>35%</width>
+                    <left>15%</left>
+                    <width>40%</width>
                     <height>30</height>
                     <aligny>center</aligny>
                     <font>font14</font>
                     <label>$INFO[ListItem.Property(Label)]</label>
                     <scroll>false</scroll>
-                    <textcolor>grey</textcolor>
+                    <textcolor>FF6e0c0c</textcolor>
                 </control>
                 <control type="label">
-                    <left>20%</left>
+                    <left>15%</left>
                     <top>40%</top>
-                    <width>35%</width>
+                    <width>40%</width>
                     <height>30</height>
                     <aligny>center</aligny>
                     <font>font12</font>
                     <label>$INFO[ListItem.Property(Label2)]</label>
                     <scroll>false</scroll>
-                    <textcolor>grey</textcolor>
+                    <textcolor>FF6e0c0c</textcolor>
                 </control>
 
                 <!-- Column 3: Next title -->
                 <control type="label">
-                    <left>60%</left>
-                    <width>35%</width>
+                    <left>58%</left>
+                    <width>40%</width>
                     <height>30</height>
                     <aligny>center</aligny>
                     <font>font14</font>
                     <label>$INFO[ListItem.Property(Label3)]</label>
                     <scroll>false</scroll>
-                    <textcolor>grey</textcolor>
+                    <textcolor>FF6e0c0c</textcolor>
                 </control>
                 <control type="label">
-                    <left>60%</left>
+                    <left>58%</left>
                     <top>40%</top>
-                    <width>35%</width>
+                    <width>40%</width>
                     <height>30</height>
                     <aligny>center</aligny>
                     <font>font12</font>
                     <label>$INFO[ListItem.Property(Label4)]</label>
                     <scroll>false</scroll>
-                    <textcolor>grey</textcolor>
+                    <textcolor>FF6e0c0c</textcolor>
                 </control>
             </itemlayout>
 
             <!-- Focused layout -->
+
             <focusedlayout height="80">
                 <control type="image">
                     <left>0</left>
-                    <top>-2</top>
+                    <top>0</top>
                     <width>100%</width>
-                    <height>80</height>
-                    <texture colordiffuse="0.2,0.2,0.8,0.3" border="0">$INFO[ListItem.Art(focus)]</texture>
+                    <height>76</height>
+                    <texture>special://home/addons/metalchris.frontend.epg/resources/media/focus_midnight_red</texture>
                 </control>
 
-                <!-- Column 1: Logo -->
+                <!-- Column 1: Logo or Channel Name -->
+
                 <control type="image">
-                    <left>10</left>
-                    <top>10</top>
-                    <width>15%</width>
-                    <height>70%</height>
+                    <posx>10</posx>
+                    <posy>6</posy>
+                    <width>120</width>
+                    <height>64</height>
+                    <colordiffuse>AAFFFFFF</colordiffuse>
                     <texture>$INFO[ListItem.Art(icon)]</texture>
                 </control>
 
                 <!-- Column 2: Now title + description -->
                 <control type="label">
-                    <left>20%</left>
-                    <width>35%</width>
+                    <left>15%</left>
+                    <top>5%</top>
+                    <width>40%</width>
                     <height>30</height>
                     <aligny>center</aligny>
                     <font>font16</font>
                     <label>$INFO[ListItem.Property(Label)]</label>
                     <scroll>false</scroll>
-                    <textcolor>white</textcolor>
+                    <textcolor>FF990000</textcolor>
                 </control>
                 <control type="label">
-                    <left>20%</left>
-                    <top>40%</top>
-                    <width>35%</width>
+                    <left>15%</left>
+                    <top>45%</top>
+                    <width>40%</width>
                     <height>30</height>
                     <aligny>center</aligny>
                     <font>font13</font>
                     <label>$INFO[ListItem.Property(Label2)]</label>
                     <scroll>false</scroll>
-                    <textcolor>white</textcolor>
+                    <textcolor>FF990000</textcolor>
                 </control>
 
                 <!-- Column 3: Next title -->
                 <control type="label">
-                    <left>60%</left>
-                    <width>35%</width>
+                    <left>58%</left>
+                    <top>5%</top>
+                    <width>40%</width>
                     <height>30</height>
                     <aligny>center</aligny>
                     <font>font16</font>
                     <label>$INFO[ListItem.Property(Label3)]</label>
                     <scroll>false</scroll>
-                    <textcolor>white</textcolor>
+                    <textcolor>FF990000</textcolor>
                 </control>
                 <control type="label">
-                    <left>60%</left>
-                    <top>40%</top>
-                    <width>35%</width>
+                    <left>58%</left>
+                    <top>45%</top>
+                    <width>40%</width>
                     <height>30</height>
                     <aligny>center</aligny>
                     <font>font13</font>
                     <label>$INFO[ListItem.Property(Label4)]</label>
                     <scroll>false</scroll>
-                    <textcolor>white</textcolor>
+                    <textcolor>FF990000</textcolor>
                 </control>
             </focusedlayout>
         </control>

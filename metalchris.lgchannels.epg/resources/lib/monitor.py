@@ -39,7 +39,7 @@ class PlayerMonitor(xbmc.Player):
                 self.epg_window.getProperty("EPG_TITLE")
                 or xbmc.getInfoLabel("Window.Property(EPG_TITLE)")
                 or xbmc.getInfoLabel("System.Property(EPG_TITLE)")
-                or "CW Live EPG"
+                or "LG Channels EPG"
             )
 
             # Reapply to both window and global props so it's retained for next time

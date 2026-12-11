@@ -10,9 +10,16 @@ from resources.lib.get_items import *
 profile = xbmcaddon.Addon().getAddonInfo("profile")
 epg_path = os.path.join(profile, "cache", "epg.json")
 os_path = xbmcvfs.translatePath(epg_path)
+ADDON = xbmcaddon.Addon()
+STARTUP_FAVORITES = ADDON.getSettingBool("startup_favorites")
 
 
 def refresh_epg_list(epg_window):
+	#favorites_mode = ADDON.getSettingBool("favorites_mode")
+	#epg_window.setProperty("FAVORITES_MODE", "1" if favorites_mode else "0")
+	#log(f"[REFRESH][refresh_epg_list] FAVORITES_MODE: {ADDON.getSettingBool('favorites_mode')}", xbmc.LOGDEBUG)
+	log(f"[REFRESH][refresh_epg_list] STARTUP_FAVORITES: {ADDON.getSettingBool('startup_favorites')}", xbmc.LOGDEBUG)
+	#if ADDON.getSettingBool('favorites_mode') != True:
 	try:
 		log(f"[REFRESH][refresh_epg_list] called with FAVORITES_FILTER={epg_window.getProperty('FAVORITES_FILTER')}")
 
@@ -21,7 +28,7 @@ def refresh_epg_list(epg_window):
 		fav_ids = [s.strip() for s in fav_filter.split(",") if s.strip()] if fav_filter else None
 
 		data = {}
-		if fav_ids:
+		if fav_ids:# and ADDON.getSettingBool('favorites_mode') != True:
 			# --- Load cached epg.json ---
 			if xbmcvfs.exists(epg_path):
 				log(f"[REFRESH][refresh_epg_list] epg_path exists", xbmc.LOGDEBUG)

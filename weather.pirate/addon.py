@@ -132,7 +132,7 @@ def forecast(loc,locid):
 def get_forecast(locid):
 	log('GET FORECAST',xbmc.LOGINFO)
 	url = API_URL + API_KEY + '/' + str(locid) + '?version=2&units=si&icon='
-	log('GET FORECAST URL:' + str(url),xbmc.LOGDEBUG)
+	log('GET FORECAST URL:' + str(url),xbmc.LOGINFO)
 	try:
 		response = requests.get(url, timeout=15)
 		response.raise_for_status()
@@ -167,7 +167,17 @@ def clear():
 		set_property('Daily%i.OutlookIcon' % count, 'na.png')
 		set_property('Day%i.FanartCode'  % count, 'na')
 
-def properties(data,loc,locid):
+def properties(data,loc,locid):		
+	# Demo alert for testing notifications	
+	alerts = [{
+		'title': 'Tornado Warning',
+		'event': 'Tornado Warning',
+		'severity': 'Test',
+		'description': 'This is a test alert. If you are in the path of a tornado, take shelter immediately.',
+		'time': 1793516160,
+		'expires': 1793548800,
+		'regions': ["Caddo","Bossier","De Soto","Sabine","Red River","Bowie"]
+	}]
 	if data.get('alerts'):
 		#log(f"ALERT: {data['alerts']}",xbmc.LOGINFO)
 		log(f"ALERT TITLE: {data['alerts'][0]['title']}",xbmc.LOGINFO)
@@ -178,17 +188,6 @@ def properties(data,loc,locid):
 		log(f"ALERT DESCRIPTION: {data['alerts'][0]['description']}",xbmc.LOGINFO)
 		#xbmcgui.Dialog().textviewer(f"{data['alerts'][0]['title']}\n", f"REGIONS: {regions}\n\n{data['alerts'][0]['description']}")
 		alerts = data['alerts']
-		
-	# Demo alert for testing notifications	
-	alerts = [{
-		'title': 'Tornado Warning',
-		'event': 'Tornado Warning',
-		'severity': 'Extreme',
-		'description': 'This is a test alert. If you are in the path of a tornado, take shelter immediately.',
-		'time': 1793516160,
-		'expires': 1793548800,
-		'regions': ["Caddo","Bossier","De Soto","Sabine","Red River","Bowie"]
-	}]
 	
 	check_and_display_alerts(alerts)
 

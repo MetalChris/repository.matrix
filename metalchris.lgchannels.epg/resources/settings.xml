@@ -5,6 +5,7 @@
         <setting id="last_genre" type="text" default="" visible="false" />
         <setting id="startup_favorites" type="bool" label="Start Favorites (Overrides last genre)" default="false" />
         <setting id="favorites_mode" type="bool" default="false" visible="false" />
+        <setting id="start" type="bool" default="true" visible="false" />
         <setting id="epg_mode" type="enum" label="EPG Mode" values="Panel|Fullscreen" default="0" />
     </category>
 

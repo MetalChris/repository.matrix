@@ -104,7 +104,7 @@ def handle_context_menu(epg_window, listitem):
 			log(f"[CONTEXT MENU] Applying favorites filter: {fav_channels}")
 
 			xbmcgui.Dialog().notification(
-				"DistroTV EPG",
+				"LG Channels EPG",
 				"Genre filter cleared for Favorites view",
 				ICON,
 				2000,

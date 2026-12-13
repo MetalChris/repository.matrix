@@ -40,66 +40,72 @@ __resource__   = xbmcvfs.translatePath( os.path.join( _addon_path, 'resources', 
 sys.path.append(__resource__)
 
 from utilities import *
+from file_migrate import *
+first = settings.getSetting(id='first')
 
-log_notice = settings.getSetting(id="log_notice")
+if first != 'true':
+	log(f"FIRST RUN",xbmc.LOGINFO)
+	copy_userdata_files()
+
+log_notice = settings.getSetting(id="debug_logging")
 if log_notice != 'false':
 	log_level = 2
 else:
 	log_level = 1
-xbmc.log('LOG_NOTICE: ' + str(log_notice),level=log_level)
+log('LOG_NOTICE: ' + str(log_notice),xbmc.LOGDEBUG)
 
-xbmc.log('TODAY: ' + str(today),level=log_level)
-xbmc.log('NOW: ' + str(time.time()),level=log_level)
-xbmc.log('UTC Offset: ' + str(-time.timezone),level=log_level)
+log('TODAY: ' + str(today),xbmc.LOGDEBUG)
+log('NOW: ' + str(time.time()),xbmc.LOGDEBUG)
+log('UTC Offset: ' + str(-time.timezone),xbmc.LOGDEBUG)
 
 s = requests.Session()
 
 
 def get_buildID():
-	xbmc.log(('GET BUILD_ID'),level=log_level)
+	log(('GET BUILD_ID'),xbmc.LOGDEBUG)
 	response = s.get(baseUrl)
-	xbmc.log('RESPONSE LENGTH: ' + str(len(response.text)),level=log_level)
+	log('RESPONSE LENGTH: ' + str(len(response.text)),xbmc.LOGDEBUG)
 	jsob = re.compile('application/json">(.+?)</script>').findall(response.text)[0]
 	data = json.loads(jsob)
 	BUILD_ID = data['buildId']
-	xbmc.log('BUILD_ID: ' + str(BUILD_ID),level=log_level)
+	log('BUILD_ID: ' + str(BUILD_ID),xbmc.LOGDEBUG)
 	return(BUILD_ID)
 
 
 def get_token():
-	xbmc.log(('GET TOKEN'),level=log_level)
+	log(('GET TOKEN'),xbmc.LOGDEBUG)
 	response = s.get(baseUrl)
-	xbmc.log('RESPONSE LENGTH: ' + str(len(response.text)),level=log_level)
+	log('RESPONSE LENGTH: ' + str(len(response.text)),xbmc.LOGDEBUG)
 	jsob = re.compile('application/json">(.+?)</script>').findall(response.text)[0]
 	data = json.loads(jsob)
 	DSP_TOKEN = data['runtimeConfig']['DSP_TOKEN']
 	LN_API_KEY = data['runtimeConfig']['LN_API_KEY']
 	BUILD_ID = data['buildId']
-	xbmc.log('BUILD_ID: ' + str(BUILD_ID),level=log_level)
+	log('BUILD_ID: ' + str(BUILD_ID),xbmc.LOGDEBUG)
 	token = str(re.compile('token":"(.+?)"').findall(DSP_TOKEN)[0])
 	return(token)
 
 
 def get_ln(baseUrl):
-	xbmc.log(('GET LOCATION'),level=log_level)
+	log(('GET LOCATION'),xbmc.LOGDEBUG)
 	response = s.get(baseUrl)
-	xbmc.log('RESPONSE LENGTH: ' + str(len(response.text)),level=log_level)
+	log('RESPONSE LENGTH: ' + str(len(response.text)),xbmc.LOGDEBUG)
 	jsob = re.compile('application/json">(.+?)</script>').findall(response.text)[0]
 	data = json.loads(jsob)
 	LN_API_KEY = data['runtimeConfig']['LN_API_KEY']
-	xbmc.log('LN_API_KEY: ' + str(LN_API_KEY),level=log_level)
+	log('LN_API_KEY: ' + str(LN_API_KEY),xbmc.LOGDEBUG)
 	lnUrl = data['props']['pageProps']['config']['localNow']['geography']['cityEndpointUrl']
-	xbmc.log('LNURL: ' + str(lnUrl),level=log_level)
+	log('LNURL: ' + str(lnUrl),xbmc.LOGDEBUG)
 	headers = {'User-Agent': ua, 'X-Api-Key': str(LN_API_KEY)}
 	response = s.get(lnUrl, headers=headers)
-	xbmc.log('RESPONSE LENGTH: ' + str(len(response.text)),level=log_level)
+	log('RESPONSE LENGTH: ' + str(len(response.text)),xbmc.LOGDEBUG)
 	data = json.loads(response.text)
 	market = data['city']['market']
-	xbmc.log('MARKET: ' + str(market),level=log_level)
+	log('MARKET: ' + str(market),xbmc.LOGDEBUG)
 	pbsMarkets = data['city']['pbsMarkets']
 	zipDma = data['city']['zipDma']
 	url = 'https://data-store-trans-cdn.api.cms.amdvids.com/live/epg/US/androidtv?program_size=3&dma=' + str(zipDma) + '&market=' + str(market)# + ',' + str(pbsMarkets)
-	xbmc.log('CHANNELS URL: ' + str(url),level=log_level)
+	log('CHANNELS URL: ' + str(url),xbmc.LOGDEBUG)
 	main_menu(url)
 
 
@@ -114,15 +120,15 @@ def main_menu(url):
 
 #1
 def genres(url):
-	xbmc.log(('GET GENRES'),level=log_level)
+	log(('GET GENRES'),xbmc.LOGDEBUG)
 	response = s.get(url, headers = {'User-Agent': ua})
-	xbmc.log('RESPONSE CODE: ' + str(response.status_code),level=log_level)
+	log('RESPONSE CODE: ' + str(response.status_code),xbmc.LOGDEBUG)
 	data = json.loads(response.text);genres = []
 	for count, item in enumerate(data['channels']):
 		genre = item['genres'][0]
 		if genre not in genres:
 			genres.append(genre)
-	xbmc.log('GENRES: ' + str(genres),level=log_level)
+	log('GENRES: ' + str(genres),xbmc.LOGDEBUG)
 	for genre in genres:
 		title = genre
 		streamUrl = 'plugin://plugin.video.buzzfeedtv?mode=3&url=' + urllib.parse.quote_plus(TylerUrl) + '&name=' + urllib.parse.quote_plus(title)
@@ -137,7 +143,7 @@ def genres(url):
 #3
 def channels(TylerUrl, name):
 	response = s.get(TylerUrl, headers = {'User-Agent': ua})
-	xbmc.log('RESPONSE CODE: ' + str(response.status_code),level=log_level)
+	log('RESPONSE CODE: ' + str(response.status_code),xbmc.LOGDEBUG)
 	data = json.loads(response.text)
 	for count, item in enumerate(data['channels']):
 		if item['genres'][0] != name:
@@ -168,12 +174,12 @@ def channels(TylerUrl, name):
 
 #6
 def get_stream(name,url):
-	xbmc.log(('GET STREAM'),level=log_level)
+	log(('GET STREAM'),xbmc.LOGDEBUG)
 	token = get_token()
-	xbmc.log('TOKEN: ' + str(token),level=log_level)
+	log('TOKEN: ' + str(token),xbmc.LOGDEBUG)
 	headers = {'User-Agent': ua, 'X-Access-Token': str(token)}
 	response = s.get(url, headers=headers)
-	xbmc.log('RESPONSE CODE: ' + str(response.status_code),level=log_level)
+	log('RESPONSE CODE: ' + str(response.status_code),xbmc.LOGDEBUG)
 	jsob = (str(response.text))
 	data = json.loads(jsob)
 	stream = data['video_m3u8']
@@ -184,7 +190,7 @@ def rails(url):
 	BUILD_ID = get_buildID()
 	url = apiBase + BUILD_ID + '/shows.json'
 	response = s.get(url)
-	xbmc.log('RESPONSE LENGTH: ' + str(len(response.text)),level=log_level)
+	log('RESPONSE LENGTH: ' + str(len(response.text)),xbmc.LOGDEBUG)
 	data = json.loads(response.text)
 	for count, item in enumerate(data['pageProps']['page']['rails']):
 		title = item['category']['name']
@@ -201,12 +207,12 @@ def rails(url):
 def shows(name,url):
 	BUILD_ID = get_buildID()
 	response = s.get(url)
-	xbmc.log('RESPONSE LENGTH: ' + str(len(response.text)),level=log_level)
+	log('RESPONSE LENGTH: ' + str(len(response.text)),xbmc.LOGDEBUG)
 	data = json.loads(response.text)
 	for count, item in enumerate(data['pageProps']['page']['rails']):
 		if item['category']['name'] == name:
-			xbmc.log(('MATCH'),level=log_level)
-			xbmc.log(('COUNT: ' + str(count)),level=log_level)
+			log(('MATCH'),xbmc.LOGDEBUG)
+			log(('COUNT: ' + str(count)),xbmc.LOGDEBUG)
 			c = count
 			for count, item in enumerate(data['pageProps']['page']['rails'][c]['cards']):
 				title = item['title']
@@ -230,14 +236,14 @@ def shows(name,url):
 def episodes(name,url):
 	url.replace('show/','shows/')
 	response = s.get(url)
-	xbmc.log('RESPONSE LENGTH: ' + str(len(response.text)),level=log_level)
+	log('RESPONSE LENGTH: ' + str(len(response.text)),xbmc.LOGDEBUG)
 	#jsob = re.compile('application/json">(.+?)</script>').findall(response.text)[0]
 	data = json.loads(response.text)
 	total = len(data['pageProps']['page']['pdp']['seasons'])
-	xbmc.log('TOTAL: ' + str(total),level=log_level)
+	log('TOTAL: ' + str(total),xbmc.LOGDEBUG)
 	for count, item in enumerate(data['pageProps']['page']['pdp']['seasons']):
 		season = str(item['season']['number'])
-		xbmc.log('SEASON: ' + str(season),level=log_level)
+		log('SEASON: ' + str(season),xbmc.LOGDEBUG)
 		for card, episode in enumerate(item['cards']):
 			title = str(season) + 'x' + str(episode['episode']) + ' ' + episode['title']
 			image = episode['image']
@@ -259,13 +265,13 @@ def episodes(name,url):
 def mcats(name,url):
 	BUILD_ID = get_buildID()
 	response = s.get(apiBase + BUILD_ID + '/movies.json')
-	xbmc.log('RESPONSE LENGTH: ' + str(len(response.text)),level=log_level)
+	log('RESPONSE LENGTH: ' + str(len(response.text)),xbmc.LOGDEBUG)
 	data = json.loads(response.text);genres = []
 	for count, item in enumerate(data['pageProps']['page']['rails']):
 		genre = item['category']['name']
 		if genre not in genres:
 			genres.append(genre)
-	xbmc.log('GENRES: ' + str(genres),level=log_level)
+	log('GENRES: ' + str(genres),xbmc.LOGDEBUG)
 	for genre in genres:
 		title = genre
 		streamUrl = 'plugin://plugin.video.buzzfeedtv?mode=21&url=' + urllib.parse.quote_plus(url) + '&name=' + urllib.parse.quote_plus(title)
@@ -282,13 +288,13 @@ def mcats(name,url):
 def movies(name,url):
 	BUILD_ID = get_buildID()
 	response = s.get(apiBase + BUILD_ID + '/movies.json')
-	xbmc.log('URL: ' + str(apiBase + BUILD_ID + '/movies.json'),level=log_level)
-	xbmc.log('RESPONSE LENGTH: ' + str(len(response.text)),level=log_level)
+	log('URL: ' + str(apiBase + BUILD_ID + '/movies.json'),xbmc.LOGDEBUG)
+	log('RESPONSE LENGTH: ' + str(len(response.text)),xbmc.LOGDEBUG)
 	data = json.loads(response.text)
 	for count, item in enumerate(data['pageProps']['page']['rails']):
 		if item['category']['name'] == name:
-			xbmc.log(('MATCH'),level=log_level)
-			xbmc.log(('COUNT: ' + str(count)),level=log_level)
+			log(('MATCH'),xbmc.LOGDEBUG)
+			log(('COUNT: ' + str(count)),xbmc.LOGDEBUG)
 			c = count
 			for count, item in enumerate(data['pageProps']['page']['rails'][c]['cards']):
 				title = item['title']
@@ -313,40 +319,40 @@ def movies(name,url):
 
 
 def get_id(baseUrl):
-	xbmc.log(('GET BUILDID'),level=log_level)
+	log(('GET BUILDID'),xbmc.LOGDEBUG)
 	response = s.get(baseUrl)
-	xbmc.log('RESPONSE LENGTH: ' + str(len(response.text)),level=log_level)
+	log('RESPONSE LENGTH: ' + str(len(response.text)),xbmc.LOGDEBUG)
 	jsob = re.compile('application/json">(.+?)</script>').findall(response.text)[0]
 	data = json.loads(jsob)
 	buildId = data['buildId']
-	xbmc.log('BUILDID: ' + str(buildId),level=log_level)
+	log('BUILDID: ' + str(buildId),xbmc.LOGDEBUG)
 	return(buildId)
 
 
 #25
 def saved_items(name,url):
 	start_path = os.path.join(addon_path_profile) # current directory
-	xbmc.log('START_PATH: ' + str(start_path),level=log_level)
+	log('START_PATH: ' + str(start_path),xbmc.LOGDEBUG)
 	for path,dirs,files in os.walk(start_path):
 		for filename in files:
 			if '.txt' in filename:
 				title = urllib.parse.unquote_plus(filename).split('-')[0]
-				#xbmc.log('SAVED ITEM TITLE: ' + str(title),level=log_level)
+				#log('SAVED ITEM TITLE: ' + str(title),xbmc.LOGDEBUG)
 				with open(os.path.join(addon_path_profile, filename), 'r') as f:
 					items = f.read()
 				info = re.findall(r"'(.*?)'", items)
 				url = info[0]
-				xbmc.log('SAVED URL: ' + str(url),level=log_level)
+				log('SAVED URL: ' + str(url),xbmc.LOGDEBUG)
 				image = info[2]
 				sid = ''# info[2].split('/')[8]
-				#xbmc.log('SID: ' + str(sid),level=log_level)
+				#log('SID: ' + str(sid),xbmc.LOGDEBUG)
 				contentType = info[1]
 				if (len(info) > 3) and (contentType == 'Channel'):
 					item_info = info[3]
 					plot = contentType.title() + ' - ' + item_info
 				else:
 					plot = contentType.title()
-				xbmc.log('CONTENTTYPE: ' + str(contentType),level=log_level)
+				log('CONTENTTYPE: ' + str(contentType),xbmc.LOGDEBUG)
 				#plot = contentType.title() + ' - ' + item_info
 				if (contentType == 'Movie') or (contentType == 'Channel'):
 					mode = 6; folder = False
@@ -357,7 +363,7 @@ def saved_items(name,url):
 				li = xbmcgui.ListItem(title)
 				if ('Movie' in filename) and (mode == 6):
 					url = info[3]
-					xbmc.log('MOVIE: ' + str(contentType),level=log_level)
+					log('MOVIE: ' + str(contentType),xbmc.LOGDEBUG)
 					li.setProperty('IsPlayable', 'true')
 					li.addContextMenuItems([('Movie Info', 'RunPlugin(%s?mode=82&url=%s)' % (sys.argv[0], (url))),('Delete Item', 'RunPlugin(%s?mode=88&url=%s&name=%s&data=%s&image=%s)' % (sys.argv[0], urllib.parse.quote_plus(url), urllib.parse.quote_plus(title), (contentType), (image)))])
 				if contentType == 'Channel':
@@ -371,9 +377,9 @@ def saved_items(name,url):
 				#li.addContextMenuItems([('More Info', 'RunPlugin(%s?mode=82&url=%s)' % (sys.argv[0], (url))),('Delete Item', 'RunPlugin(%s?mode=88&url=%s&name=%s&data=%s&image=%s)' % (sys.argv[0], (url), urllib.parse.quote_plus(title), (contentType), (image)))])
 				xbmcplugin.addDirectoryItem(handle=addon_handle, url=streamUrl, listitem=li, isFolder=folder)
 				xbmcplugin.addSortMethod(addon_handle, xbmcplugin.SORT_METHOD_TITLE)
-	#xbmc.log('INFO 0: ' + str(info[0]),level=log_level)
-	#xbmc.log('INFO 1: ' + str(info[1]),level=log_level)
-	#xbmc.log('INFO 2: ' + str(info[2]),level=log_level)
+	#log('INFO 0: ' + str(info[0]),xbmc.LOGDEBUG)
+	#log('INFO 1: ' + str(info[1]),xbmc.LOGDEBUG)
+	#log('INFO 2: ' + str(info[2]),xbmc.LOGDEBUG)
 	xbmcplugin.setContent(addon_handle, 'episodes')
 	#if force_views != 'false':
 		#xbmc.executebuiltin("Container.SetViewMode("+str(confluence_views[int(settings.getSetting(id="views"))])+")")
@@ -383,15 +389,15 @@ def saved_items(name,url):
 
 #72
 def save_item(url,name,data,image):
-	xbmc.log('SAVE ITEM NAME: ' + str(name),level=log_level)
-	xbmc.log('SAVE ITEM: ' + str(url),level=log_level)
-	xbmc.log('SAVE ITEM CONTENTTYPE: ' + str(data),level=log_level)
+	log('SAVE ITEM NAME: ' + str(name),xbmc.LOGDEBUG)
+	log('SAVE ITEM: ' + str(url),xbmc.LOGDEBUG)
+	log('SAVE ITEM CONTENTTYPE: ' + str(data),xbmc.LOGDEBUG)
 	BUILD_ID = get_buildID()
 	second = urllib.parse.quote_plus(url.split('/',7)[-1])
-	xbmc.log('SECOND: ' + str(second),level=log_level)
+	log('SECOND: ' + str(second),xbmc.LOGDEBUG)
 	#infoUrl = apiBase + '/' + BUILD_ID + '/' + data + '/' + second
 	infoUrl = apiBase + BUILD_ID + '/' + data + 's/' + second
-	xbmc.log('INFOURL: ' + str(infoUrl),level=log_level)
+	log('INFOURL: ' + str(infoUrl),xbmc.LOGDEBUG)
 	file_name = urllib.parse.quote_plus(name) + '-' + data + '.txt'
 	with open(os.path.join(addon_path_profile, file_name), "w") as text_file:
 		text_file.write(f"{infoUrl,data,image}")
@@ -401,14 +407,14 @@ def save_item(url,name,data,image):
 
 #75
 def save_movie(url,name,data,image,info_url):
-	xbmc.log('SAVE ITEM NAME: ' + str(name),level=log_level)
-	xbmc.log('SAVE ITEM: ' + str(url),level=log_level)
-	xbmc.log('SAVE ITEM CONTENTTYPE: ' + str(data),level=log_level)
+	log('SAVE ITEM NAME: ' + str(name),xbmc.LOGDEBUG)
+	log('SAVE ITEM: ' + str(url),xbmc.LOGDEBUG)
+	log('SAVE ITEM CONTENTTYPE: ' + str(data),xbmc.LOGDEBUG)
 	BUILD_ID = get_buildID()
 	#second = urllib.parse.quote_plus(url.split('/',7)[-1])
-	#xbmc.log('SECOND: ' + str(second),level=log_level)
+	#log('SECOND: ' + str(second),xbmc.LOGDEBUG)
 	#infoUrl = apiBase + '/' + BUILD_ID + '/' + data + '/' + second
-	#xbmc.log('INFOURL: ' + str(infoUrl),level=log_level)
+	#log('INFOURL: ' + str(infoUrl),xbmc.LOGDEBUG)
 	file_name = urllib.parse.quote_plus(name) + '-' + data + '.txt'
 	with open(os.path.join(addon_path_profile, file_name), "w") as text_file:
 		text_file.write(f"{url,data,image,info_url}")
@@ -418,15 +424,15 @@ def save_movie(url,name,data,image,info_url):
 
 #78
 def save_channel(url,name,data,image,info):
-	xbmc.log('SAVE ITEM NAME: ' + str(name),level=log_level)
-	xbmc.log('SAVE ITEM: ' + str(url),level=log_level)
-	xbmc.log('SAVE ITEM CONTENTTYPE: ' + str(data),level=log_level)
-	xbmc.log('SAVE ITEM INFO: ' + str(info),level=log_level)
+	log('SAVE ITEM NAME: ' + str(name),xbmc.LOGDEBUG)
+	log('SAVE ITEM: ' + str(url),xbmc.LOGDEBUG)
+	log('SAVE ITEM CONTENTTYPE: ' + str(data),xbmc.LOGDEBUG)
+	log('SAVE ITEM INFO: ' + str(info),xbmc.LOGDEBUG)
 	BUILD_ID = get_buildID()
 	#second = urllib.parse.quote_plus(url.split('/',7)[-1])
-	#xbmc.log('SECOND: ' + str(second),level=log_level)
+	#log('SECOND: ' + str(second),xbmc.LOGDEBUG)
 	#infoUrl = apiBase + '/' + BUILD_ID + '/' + data + '/' + second
-	#xbmc.log('INFOURL: ' + str(infoUrl),level=log_level)
+	#log('INFOURL: ' + str(infoUrl),xbmc.LOGDEBUG)
 	file_name = urllib.parse.quote_plus(name) + '-' + data + '.txt'
 	with open(os.path.join(addon_path_profile, file_name), "w") as text_file:
 		text_file.write(f"{url,data,image,info}")
@@ -437,10 +443,10 @@ def save_channel(url,name,data,image,info):
 #82
 def desc(url):
 	xbmcgui.Dialog().notification(addonname, 'Fetching Show Info...', defaultimage, time=3000, sound=False)
-	xbmc.log('URL: ' + str(url),level=log_level)
-	xbmc.log(('82 GET DESCRIPTION'),level=log_level)
+	log('URL: ' + str(url),xbmc.LOGDEBUG)
+	log(('82 GET DESCRIPTION'),xbmc.LOGDEBUG)
 	response = s.get(url)
-	xbmc.log('RESPONSE LENGTH: ' + str(len(response.text)),level=log_level)
+	log('RESPONSE LENGTH: ' + str(len(response.text)),xbmc.LOGDEBUG)
 	data = json.loads(response.text)
 	description = data['pageProps']['page']['pdp']['description']
 	title = data['pageProps']['page']['pdp']['title']
@@ -457,17 +463,17 @@ def desc(url):
 	rating = data['pageProps']['page']['pdp']['rating']
 	year = data['pageProps']['page']['pdp']['year']
 	info = '(' + genres + ') ' + str(description) + '\n\nCast: ' + actors + '\n\nReleased: ' + year + '\n\n' + rating
-	xbmc.log('DESCRIPTION: ' + str(description),level=log_level)
+	log('DESCRIPTION: ' + str(description),xbmc.LOGDEBUG)
 	xbmcgui.Dialog().textviewer(title, info)
 
 
 #85
 def info(url):
 	xbmcgui.Dialog().notification(addonname, 'Fetching Movie Info...', defaultimage, time=3000, sound=False)
-	xbmc.log('URL: ' + str(url),level=log_level)
-	xbmc.log(('85 GET DESCRIPTION'),level=log_level)
+	log('URL: ' + str(url),xbmc.LOGDEBUG)
+	log(('85 GET DESCRIPTION'),xbmc.LOGDEBUG)
 	response = s.get(url)
-	xbmc.log('RESPONSE LENGTH: ' + str(len(response.text)),level=log_level)
+	log('RESPONSE LENGTH: ' + str(len(response.text)),xbmc.LOGDEBUG)
 	data = json.loads(response.text)
 	description = data['pageProps']['page']['pdp']['description']
 	title = data['pageProps']['page']['pdp']['title']
@@ -484,24 +490,24 @@ def info(url):
 	rating = data['pageProps']['page']['pdp']['rating']
 	year = data['pageProps']['page']['pdp']['year']
 	info = '(' + genres + ') ' + str(description) + '\n\nCast: ' + actors + '\n\nReleased: ' + year + '\n\n' + rating
-	xbmc.log('DESCRIPTION: ' + str(description),level=log_level)
+	log('DESCRIPTION: ' + str(description),xbmc.LOGDEBUG)
 	xbmcgui.Dialog().textviewer(title, info)
 
 
 #88
 def delete_item(url,name,data,image):
-	xbmc.log('DELETE URL: ' + str(url),level=log_level)
-	xbmc.log('DELETE NAME: ' + str(name),level=log_level)
-	xbmc.log('DELETE DATA: ' + str(data),level=log_level)
-	xbmc.log('DELETE IMAGE: ' + str(image),level=log_level)
+	log('DELETE URL: ' + str(url),xbmc.LOGDEBUG)
+	log('DELETE NAME: ' + str(name),xbmc.LOGDEBUG)
+	log('DELETE DATA: ' + str(data),xbmc.LOGDEBUG)
+	log('DELETE IMAGE: ' + str(image),xbmc.LOGDEBUG)
 	yes = xbmcgui.Dialog().yesno(addonname ,'Are you sure you want to delete ' + name + '?  This action cannot be reversed!')
 	if not yes:
-		xbmc.log('NOT YES',level=log_level)
+		log('NOT YES',xbmc.LOGDEBUG)
 		sys.exit()
 	else:
-		xbmc.log('YES',level=log_level)
+		log('YES',xbmc.LOGDEBUG)
 		file_name = os.path.join(addon_path_profile, urllib.parse.quote_plus(name) + '-' + data + '.txt')
-		xbmc.log('FILE_NAME: ' + str(file_name),level=log_level)
+		log('FILE_NAME: ' + str(file_name),xbmc.LOGDEBUG)
 		if os.path.exists(os.path.join(addon_path_profile,file_name)):
 			os.remove(file_name)
 			xbmcgui.Dialog().notification(addonname, name + ' Has been deleted.', defaultimage, time=3000, sound=False)
@@ -512,15 +518,15 @@ def delete_item(url,name,data,image):
 
 #91
 def channel_info(url):
-	xbmc.log('### SAVED CHANNEL INFO ###',level=log_level)
-	xbmc.log(('82 GET DESCRIPTION'),level=log_level)
+	log('### SAVED CHANNEL INFO ###',xbmc.LOGDEBUG)
+	log(('82 GET DESCRIPTION'),xbmc.LOGDEBUG)
 	xbmcgui.Dialog().textviewer(url, mode)
 	
 
 #99
 def PLAY(name,url):
 	listitem = xbmcgui.ListItem(path=url)
-	xbmc.log('### SETRESOLVEDURL ###',level=log_level)
+	log('### SETRESOLVEDURL ###',xbmc.LOGDEBUG)
 	listitem.setProperty('IsPlayable', 'true')
 	listitem.setProperty('inputstream', 'inputstream.adaptive')
 	listitem.setProperty('inputstream.adaptive.manifest_type', 'hls')
@@ -533,10 +539,10 @@ def PLAY(name,url):
 	listitem.setProperty("inputstream.adaptive.license_type", "com.widevine.alpha")
 	listitem.setProperty("inputstream.adaptive.license_key", license_url)
 	listitem.setContentLookup(False)
-	xbmc.log('### SETRESOLVEDURL ###',level=log_level)
+	log('### SETRESOLVEDURL ###',xbmc.LOGDEBUG)
 	listitem.setProperty('IsPlayable', 'true')
 	xbmcplugin.setResolvedUrl(addon_handle, True, listitem)
-	xbmc.log('URL: ' + str(url), level=log_level)
+	log('URL: ' + str(url), xbmc.LOGDEBUG)
 	sys.exit()
 	xbmcplugin.endOfDirectory(addon_handle)
 
@@ -625,63 +631,63 @@ try:
 except:
 	pass
 
-xbmc.log("Mode: " + str(mode),level=log_level)
-xbmc.log("URL: " + str(url),level=log_level)
-xbmc.log("Name: " + str(name),level=log_level)
+log("Mode: " + str(mode),xbmc.LOGDEBUG)
+log("URL: " + str(url),xbmc.LOGDEBUG)
+log("Name: " + str(name),xbmc.LOGDEBUG)
 
 if mode == None or url == None or len(url) < 1:
-	xbmc.log(("Get All"),level=log_level)
+	log(("Get All"),xbmc.LOGDEBUG)
 	get_ln(baseUrl)
 elif mode == 1:
-	xbmc.log(("Live Channels"),level=log_level)
+	log(("Live Channels"),xbmc.LOGDEBUG)
 	genres(url)
 elif mode == 3:
-	xbmc.log(("Get Channels"),level=log_level)
+	log(("Get Channels"),xbmc.LOGDEBUG)
 	channels(url,name)
 elif mode == 6:
-	xbmc.log(("Get Stream"),level=log_level)
+	log(("Get Stream"),xbmc.LOGDEBUG)
 	get_stream(name,url)
 elif mode == 9:
-	xbmc.log(("Get Show Categories"),level=log_level)
+	log(("Get Show Categories"),xbmc.LOGDEBUG)
 	rails(url)
 elif mode == 12:
-	xbmc.log(("Get Shows"),level=log_level)
+	log(("Get Shows"),xbmc.LOGDEBUG)
 	shows(name,url)
 elif mode == 15:
-	xbmc.log(("Get Episodes"),level=log_level)
+	log(("Get Episodes"),xbmc.LOGDEBUG)
 	episodes(name,url)
 elif mode == 18:
-	xbmc.log(("Get Movie Categories"),level=log_level)
+	log(("Get Movie Categories"),xbmc.LOGDEBUG)
 	mcats(name,url)
 elif mode == 21:
-	xbmc.log(("Get Movies"),level=log_level)
+	log(("Get Movies"),xbmc.LOGDEBUG)
 	movies(name,url)
 elif mode == 25:
-	xbmc.log(("Get Saved Items"),level=log_level)
+	log(("Get Saved Items"),xbmc.LOGDEBUG)
 	saved_items(url,name)
 elif mode == 72:
-	xbmc.log(("Save Item"),level=log_level)
+	log(("Save Item"),xbmc.LOGDEBUG)
 	save_item(url,name,data,image)
 elif mode == 75:
-	xbmc.log(("Save Movie"),level=log_level)
+	log(("Save Movie"),xbmc.LOGDEBUG)
 	save_movie(url,name,data,image,info_url)
 elif mode == 78:
-	xbmc.log(("Save Channel"),level=log_level)
+	log(("Save Channel"),xbmc.LOGDEBUG)
 	save_channel(url,name,data,image,info)
 elif mode == 82:
-	xbmc.log(("Get Show Info"),level=log_level)
+	log(("Get Show Info"),xbmc.LOGDEBUG)
 	desc(url)
 elif mode == 85:
-	xbmc.log(("Get Movie Info"),level=log_level)
+	log(("Get Movie Info"),xbmc.LOGDEBUG)
 	info(url)
 elif mode == 88:
-	xbmc.log(("Delete Item"),level=log_level)
+	log(("Delete Item"),xbmc.LOGDEBUG)
 	delete_item(url,name,data,image)
 elif mode == 91:
-	xbmc.log(("Saved Channel Info"),level=log_level)
+	log(("Saved Channel Info"),xbmc.LOGDEBUG)
 	channel_info(url)
 elif mode == 99:
-	xbmc.log("Play Stream", level=log_level)
+	log("Play Stream", xbmc.LOGDEBUG)
 	PLAY(name,url)
 
 xbmcplugin.endOfDirectory(addon_handle)

@@ -1,0 +1,28 @@
+<addon id="metalchris.buzzfeedtv.epg" name="BuzzFeed TV EPG" version="2026.12.02" provider-name="MetalChris">
+    <requires>
+        <import addon="xbmc.python" version="3.0.0"/>
+        <import addon="script.module.requests" version="2.9.1"/>
+        <import addon="inputstream.adaptive" />
+    </requires>
+
+    <!-- Program add-on entry point -->
+    <extension point="xbmc.python.script"
+               library="default.py">
+        <provides>executable</provides>
+    </extension>
+
+    <extension point="xbmc.addon.metadata">
+        <summary lang="en">EPG Viewer for BuzzFeed TV</summary>
+        <description lang="en">Stream live channels from BuzzFeed TV. Watch action, comedy, drama, romance, blockbuster films, timeless classics and more on BuzzFeed TV.</description>
+        <platform>all</platform>
+        <license>GPL(v2) or Later</license>
+        <forum></forum>
+        <website></website>
+        <email></email>
+        <source></source>
+        <news>Initial Release.</news>
+        <assets>
+            <icon>resources/media/icon.png</icon>
+        </assets>
+    </extension>
+</addon>

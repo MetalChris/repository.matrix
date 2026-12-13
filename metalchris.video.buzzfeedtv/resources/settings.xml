@@ -1,0 +1,6 @@
+<settings>
+        <category label="Logging">
+        <setting id='debug_logging' type ="bool" label="30000" default="false"/>
+		<setting default="false" id='first'/>
+        </category>
+</settings>

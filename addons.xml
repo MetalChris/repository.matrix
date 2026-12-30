@@ -171,7 +171,7 @@
   </extension>
 </addon>
 
-<addon id="weather.pirate" name="Pirate Weather" version="2026.11.03" provider-name="MetalChris">
+<addon id="weather.pirate" name="Pirate Weather" version="2026.12.03" provider-name="MetalChris">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
         <import addon="script.module.requests" version="2.9.1"/>
@@ -192,7 +192,7 @@
 	</extension>
 </addon>
 
-<addon id="plugin.video.powernationtv" name="PowerNation TV" version="2025.12.31" provider-name="MetalChris, zymbiosis">
+<addon id="plugin.video.powernationtv" name="PowerNation TV" version="2026.12.02" provider-name="MetalChris, zymbiosis">
     <requires>
     <!-- <import addon="xbmc.python" version="2.1.0"/> -->
     <import addon="script.module.requests" version="2.9.1"/>
@@ -217,7 +217,7 @@
         <website>http://www.powernationtv.com</website>
         <email></email>
         <source>https://github.com/MetalChris/repository.metalchris/tree/master/plugin.video.powernationtv</source>
-        <news>Version 2025.03.01 - Updates for website changes. Incorporate Inputstream Adaptive.</news>
+        <news>Version 2026.12.01 - Updates for website changes.</news>
     <assets>
         <icon>resources/media/icon.png</icon>
         <fanart>resources/media/fanart.jpg</fanart>
@@ -1123,7 +1123,7 @@ There’s finally a platform for your news, your opinion and your voice…its Re
   </extension>
 </addon>
 
-<addon id="repository.matrix" name="MetalChris' Matrix Repository" version="2026.11.03" provider-name="MetalChris">
+<addon id="repository.matrix" name="MetalChris' Matrix Repository" version="2026.12.04" provider-name="MetalChris">
     <extension point="xbmc.addon.repository">
 <dir>
         <info compressed="false">https://raw.github.com/MetalChris/repository.matrix/master/addons.xml</info>
@@ -1135,7 +1135,7 @@ There’s finally a platform for your news, your opinion and your voice…its Re
 		<summary>MetalChris' Kodi addons</summary>
 		<description>Support provided at forum.kodi.tv or via my github.  I will not provide support at TVaddons, or any other forum.  Please provide a full, unedited, debug log when requesting support.</description>
         <platform>all</platform>
-        <news>Release BuzzFeed TV add-ons.</news>
+        <news>Update Pirate Weather.</news>
         <assets>
             <icon>icon.png</icon>
         </assets>

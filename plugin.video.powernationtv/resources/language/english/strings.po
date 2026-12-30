@@ -28,6 +28,10 @@ msgctxt "#30003"
 msgid "Enable Paid Account"
 msgstr ""
 
+msgctxt "#30010"
+msgid "Views"
+msgstr ""
+
 msgctxt "#30200"
 msgid "User Account"
 msgstr ""

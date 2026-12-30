@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.powernationtv" name="PowerNation TV" version="2025.12.31" provider-name="MetalChris, zymbiosis">
+<addon id="plugin.video.powernationtv" name="PowerNation TV" version="2026.12.02" provider-name="MetalChris, zymbiosis">
     <requires>
     <!-- <import addon="xbmc.python" version="2.1.0"/> -->
     <import addon="script.module.requests" version="2.9.1"/>
@@ -24,7 +24,7 @@
         <website>http://www.powernationtv.com</website>
         <email></email>
         <source>https://github.com/MetalChris/repository.metalchris/tree/master/plugin.video.powernationtv</source>
-        <news>Version 2025.03.01 - Updates for website changes. Incorporate Inputstream Adaptive.</news>
+        <news>Version 2026.12.01 - Updates for website changes.</news>
     <assets>
         <icon>resources/media/icon.png</icon>
         <fanart>resources/media/fanart.jpg</fanart>

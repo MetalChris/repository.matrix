@@ -24,5 +24,6 @@
         <icon>resources/media/icon.png</icon>
         <fanart>resources/media/fanart.jpg</fanart>
     </assets>
+    <broken>Deprecated. Users should install the LG Channels EPG add-on.</broken>
   </extension>
 </addon>
